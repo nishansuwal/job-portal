@@ -1,0 +1,130 @@
+1. Users Module (Accounts / Auth)
+
+Handles:
+
+User signup/login/logout
+
+Role-based access: Admin, Recruiter, Applicant
+
+Profile management (optional: resume, bio, avatar, etc.)
+
+🔧 What to create:
+
+Custom User model (or use AbstractUser with roles)
+
+Login/register views (or API endpoints with DRF)
+
+Role-based permissions middleware or decorators
+
+2. Jobs Module
+
+Handles:
+
+CRUD for job postings (Recruiters)
+
+Viewing jobs (Applicants)
+
+Job search & filtering
+
+🔧 Models:
+
+class Job(models.Model):
+    recruiter = models.ForeignKey(User, on_delete=models.CASCADE)
+    title = models.CharField(max_length=100)
+    description = models.TextField()
+    location = models.CharField(max_length=100)
+    job_type = models.CharField(choices=[('Full-time', 'Full-time'), ('Remote', 'Remote')], max_length=20)
+    salary = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    deadline = models.DateField()
+
+
+🔧 Views:
+
+List jobs
+
+Filter/search jobs
+
+Recruiter: Create/Edit/Delete job
+
+3. Applications Module
+
+Handles:
+
+Applicants applying to jobs
+
+Resume upload
+
+Recruiters viewing applicants
+
+🔧 Models:
+
+class Application(models.Model):
+    applicant = models.ForeignKey(User, on_delete=models.CASCADE)
+    job = models.ForeignKey(Job, on_delete=models.CASCADE)
+    resume = models.FileField(upload_to='resumes/')
+    cover_letter = models.TextField(blank=True)
+    status = models.CharField(choices=[('Pending', 'Pending'), ('Reviewed', 'Reviewed'), ('Rejected', 'Rejected')], default='Pending', max_length=20)
+    applied_at = models.DateTimeField(auto_now_add=True)
+
+
+🔧 Views:
+
+Applicant: Apply to job
+
+Recruiter: View applications for their jobs
+
+Optional: Recruiter update application status
+
+4. Search & Filters Module
+
+Handles:
+
+Filtering jobs by:
+
+Location
+
+Job Type
+
+Salary Range
+
+Keywords in title/description
+
+🔧 Use Django ORM filters or django-filter package
+
+5. Admin Module
+
+Handles:
+
+Admin panel to manage:
+
+Users
+
+Jobs
+
+Applications
+
+🔧 Customize Django Admin or build a simple dashboard.
+
+6. Notifications Module (optional)
+
+Email confirmation when a user applies
+
+Recruiter gets email on new applications
+
+Status update notification
+
+Use Django’s send_mail or a service like SendGrid
+
+7. Frontend (optional) — or test APIs with Postman
+
+If you're backend-focused:
+
+Use DRF to build a REST API
+
+Test with Postman or Swagger
+If you want to go full stack:
+
+Add basic HTML templates
+
+Or connect a frontend (React, etc.)
