@@ -43,6 +43,7 @@ ALLOWED_HOSTS = []
 INSTALLED_APPS = [
     'job.apps.JobConfig',
     'EmployerProfile.apps.EmployerprofileConfig',
+    'JobSeekerProfile.apps.JobseekerprofileConfig',
     'accounts.apps.AccountsConfig',
     'django.contrib.admin',
     'django.contrib.auth',
