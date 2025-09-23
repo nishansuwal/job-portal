@@ -4,7 +4,7 @@ from rest_framework.decorators import api_view
 from rest_framework.views import APIView
 from EmployerProfile.models import EmployerProfile
 from EmployerProfile.serializers import EmployerProfileSerializer
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, IsAdminUser
 
 # Create your views here.
 @api_view()
@@ -17,17 +17,33 @@ def get_EmployerProfile(request):
     })
 
 class EmployerProfileView(APIView):
-    # permission_classes = [IsAuthenticated]
+    # get the permissions based on request method
+    # def get_permissions(self):
+    #     if self.request.method == 'GET':
+    #         return [IsAdminUser()]
+    #     return [IsAuthenticated()]
+
 
     def get(self, request, format=None):
         # EmployerProfile.objects.filter(user__isnull=True).delete()
-        queryset = EmployerProfile.objects.all()
+        # print(request.user.role)
+        # Only admin can see all profiles, others can see only their own profile
+        if request.user.is_staff:
+            queryset = EmployerProfile.objects.all()
+        else:
+            queryset = EmployerProfile.objects.filter(user=request.user)
+        # queryset = EmployerProfile.objects.all()
         serializer = EmployerProfileSerializer(queryset, many=True)
         return Response({
             "data": serializer.data
         })
     
     def post(self, request, format=None):
+        user = request.user
+        if EmployerProfile.objects.filter(user=user).exists():
+            return Response({
+                "error": "Employer profile already exists for this user"
+            }, status=400)
         data = request.data
         serializer = EmployerProfileSerializer(data=data)
         if serializer.is_valid():
